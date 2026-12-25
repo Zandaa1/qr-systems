@@ -6,8 +6,8 @@ $success = '';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = mysqli_real_escape_string($link, $_POST['username']);
-    $password = mysqli_real_escape_string($link, $_POST['password']);
-    $confirm_password = mysqli_real_escape_string($link, $_POST['confirm_password']);
+    $password = $_POST['password'];
+    $confirm_password = $_POST['confirm_password'];
     $name = mysqli_real_escape_string($link, $_POST['name']);
     $email = mysqli_real_escape_string($link, $_POST['email']);
 
@@ -20,9 +20,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if (mysqli_num_rows($result_check) > 0) {
             $error = "Username already exists!";
         } else {
-            // Store the password as plain text (not recommended)
-            // Store the password as plain text (not recommended for security reasons)
-            $sql_insert = "INSERT INTO users (username, password, name, email) VALUES ('$username', '$password', '$name', '$email')";
+            $password_hash = password_hash($password, PASSWORD_DEFAULT);
+            $sql_insert = "INSERT INTO users (username, password, name, email) VALUES ('$username', '$password_hash', '$name', '$email')";
 
             if (mysqli_query($link, $sql_insert)) {
                 $success = "Account created successfully! You can now <a href='login_revamped.php'>login</a>.";

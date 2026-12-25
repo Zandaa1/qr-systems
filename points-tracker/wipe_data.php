@@ -19,15 +19,21 @@ $students_result = mysqli_query($link, $students_sql);
 // Handle Password Reset
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
     $user_id = intval($_POST['user_id']);
-    $new_password = '00000000';
-    
-    $sql = "UPDATE users SET password = ? WHERE id = ? AND role = 'student'";
+    // A different temporary password each time, without look-alike characters
+    $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    $temporary = '';
+    for ($i = 0; $i < 12; $i++) {
+        $temporary .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+    }
+    $password_hash = password_hash($temporary, PASSWORD_DEFAULT);
+
+    $sql = "UPDATE users SET password = ?, must_change_password = 1 WHERE id = ? AND role = 'student'";
     $stmt = mysqli_prepare($link, $sql);
     
     if ($stmt) {
-        mysqli_stmt_bind_param($stmt, 'si', $new_password, $user_id);
-        if (mysqli_stmt_execute($stmt)) {
-            $message = "Password reset to 00000000 for user ID: $user_id";
+        mysqli_stmt_bind_param($stmt, 'si', $password_hash, $user_id);
+        if (mysqli_stmt_execute($stmt) && mysqli_stmt_affected_rows($stmt) === 1) {
+            $message = "Temporary password for user ID $user_id: <code data-temp-password=\"$temporary\">$temporary</code>. It is shown only once.";
         } else {
             $error = "Failed to reset password.";
         }
@@ -124,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_wipe'])) {
                 </div>
                 <h2 class="text-xl font-bold text-gray-800">Reset Student Password</h2>
             </div>
-            <p class="text-sm text-gray-600 mb-4">Select a student and reset their password to <span class="font-mono font-bold">00000000</span> (8 zeros).</p>
+            <p class="text-sm text-gray-600 mb-4">Select a student and give them a one-time temporary password.</p>
             
             <form method="POST" action="" class="space-y-4">
                 <div>
@@ -144,9 +150,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_wipe'])) {
                         <?php endwhile; ?>
                     </select>
                 </div>
-                <button type="submit" name="reset_password" onclick="return confirm('Reset this student\'s password to 00000000?');"
+                <button type="submit" name="reset_password" onclick="return confirm('Reset this student\'s password?');"
                     class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline transition">
-                    Reset Password to 00000000
+                    Reset Password
                 </button>
             </form>
         </div>

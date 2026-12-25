@@ -26,25 +26,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($row = $result->fetch_assoc()) {
             $is_password_correct = false;
-            $needs_rehash = false;
 
             if (password_verify($password, $row['password'])) {
                 $is_password_correct = true;
-            } elseif ($password === $row['password']) {
-                // Legacy plain-text check
-                $is_password_correct = true;
-                $needs_rehash = true;
             }
 
             if ($is_password_correct) {
-                // Rehash if necessary
-                if ($needs_rehash) {
-                    $new_hash = password_hash($password, PASSWORD_DEFAULT);
-                    $update_stmt = $conn->prepare("UPDATE users SET password = ? WHERE id = ?");
-                    $update_stmt->bind_param("si", $new_hash, $row['id']);
-                    $update_stmt->execute();
-                }
-
                 // Reset Data Privacy Acknowledgment for the new session
                 $reset_stmt = $conn->prepare("UPDATE users SET data_privacy_acknowledged = 0 WHERE id = ?");
                 $reset_stmt->bind_param("i", $row['id']);

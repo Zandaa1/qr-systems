@@ -11,7 +11,9 @@ Sanitized source-code portfolio demonstration. This is an independent export; no
 3. Copy `config.php.example` to `config.php` and fill in your own local database username/password. Keep this file ignored and private.
 4. If `composer.json` is present, install its declared dependencies with Composer. Libraries and generated dependencies are not bundled.
 5. Run `php -S 127.0.0.1:8000` from this directory. Open the local address. Camera scanning requires a browser that permits camera access on localhost; HTTPS is needed for remote camera/PWA use.
-6. Provision your own synthetic local accounts and records matching the schema. There are no supplied logins. Password representation follows the existing application; inspect its login path before provisioning. Never use real passwords or personal records.
+6. Create the first administrator: `php scripts/create_admin.php admin`. There are no supplied logins. Add other accounts and synthetic records from the app. Never use real passwords or personal records.
+
+Passwords are stored with PHP's `password_hash`; plain-text values are never accepted. For an existing database from an earlier version, back it up and run `php scripts/migrate_passwords.php` once.
 
 ## Verification and limitations
 

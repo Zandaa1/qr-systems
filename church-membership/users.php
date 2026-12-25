@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_user'])) {
                 
                 $admin_verified = false;
                 if ($admin_row) {
-                    if (password_verify($admin_pass, $admin_row['password']) || $admin_pass === $admin_row['password']) {
+                    if (password_verify($admin_pass, $admin_row['password'])) {
                         $admin_verified = true;
                     }
                 }

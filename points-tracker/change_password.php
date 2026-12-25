@@ -38,13 +38,13 @@ $result = mysqli_stmt_get_result($stmt);
 $user = mysqli_fetch_assoc($result);
 
 // Verify current password
-if ($current_password !== $user['password']) {
+if (!password_verify($current_password, $user['password'])) {
     header("Location: student_dashboard.php?error=incorrect_current_password");
     exit();
 }
 
 // Update password
-$update_sql = "UPDATE users SET password = ? WHERE id = ?";
+$update_sql = "UPDATE users SET password = ?, must_change_password = 0 WHERE id = ?";
 $update_stmt = mysqli_prepare($link, $update_sql);
 
 if (!$update_stmt) {
@@ -52,7 +52,8 @@ if (!$update_stmt) {
     exit();
 }
 
-mysqli_stmt_bind_param($update_stmt, 'si', $new_password, $user_id);
+$password_hash = password_hash($new_password, PASSWORD_DEFAULT);
+mysqli_stmt_bind_param($update_stmt, 'si', $password_hash, $user_id);
 
 if (mysqli_stmt_execute($update_stmt)) {
     header("Location: student_dashboard.php?success=password_changed");

@@ -1,7 +1,7 @@
 -- Reconstructed local demonstration schema from application queries; no original data.
 CREATE TABLE users (
  id INT AUTO_INCREMENT PRIMARY KEY, username VARCHAR(191) NOT NULL UNIQUE,
- password VARCHAR(255) NOT NULL, name VARCHAR(191) NOT NULL DEFAULT '', email VARCHAR(191) NOT NULL DEFAULT '',
+ password VARCHAR(255) NOT NULL, must_change_password TINYINT(1) NOT NULL DEFAULT 0, name VARCHAR(191) NOT NULL DEFAULT '', email VARCHAR(191) NOT NULL DEFAULT '',
  role ENUM('student','admin','super_admin') NOT NULL DEFAULT 'student', points INT NOT NULL DEFAULT 0,
  reg_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP, role_expiry DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

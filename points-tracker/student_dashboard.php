@@ -2,15 +2,15 @@
 include('session.php');
 include('config.php');
 
-// Fetch current points and password from the database
+// Fetch current points and whether a password change is due
 $user_id = $_SESSION['id'];
-$sql = "SELECT points, password FROM users WHERE id = '$user_id'";
+$sql = "SELECT points, must_change_password FROM users WHERE id = '$user_id'";
 $result = mysqli_query($link, $sql);
 $row = mysqli_fetch_assoc($result);
 $current_points = $row['points'] ? $row['points'] : 0;
 
-// Check if password is the default 00000000
-$needs_password_change = ($row['password'] === '00000000');
+// Set after an admin reset, cleared when the student picks a new password
+$needs_password_change = (bool) $row['must_change_password'];
 
 // Check if the user is an admin
 $is_admin = isset($_SESSION['role']) && ($_SESSION['role'] == 'admin' || $_SESSION['role'] == 'super_admin');

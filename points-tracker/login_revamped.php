@@ -5,14 +5,14 @@ $error = '';
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = mysqli_real_escape_string($link, $_POST['username']);
-    $password = mysqli_real_escape_string($link, $_POST['password']);
+    $password = $_POST['password'];
 
-    $sql = "SELECT * FROM users WHERE username = '$username' AND password = '$password'";
-    $result = mysqli_query($link, $sql);
-    $count = mysqli_num_rows($result);
+    $stmt = mysqli_prepare($link, "SELECT * FROM users WHERE username = ?");
+    mysqli_stmt_bind_param($stmt, 's', $_POST['username']);
+    mysqli_stmt_execute($stmt);
+    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
-    if ($count == 1) {
-        $row = mysqli_fetch_assoc($result);
+    if ($row && password_verify($password, $row['password'])) {
         $_SESSION['login_user'] = $username;
         $_SESSION['role'] = $row['role'];
         $_SESSION['id'] = $row['id'];
@@ -148,7 +148,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <div class="bg-yellow-50 p-4 rounded-lg">
                     <p class="text-sm leading-relaxed">
                         <strong class="block mb-2 text-yellow-700">After Reset:</strong>
-                        Your password will be reset to <code class="bg-white px-2 py-1 rounded font-mono text-xs border">00000000</code> (8 zeros). 
+                        You will be given a temporary password that works for your account only. 
                         <strong class="text-yellow-700">Please change it immediately</strong> after logging in for security purposes.
                     </p>
                 </div>
